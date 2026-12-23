@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelersgroeikompas – Dribbelen of passen | KSK Wavria Academy</title>
+<style>
+:root{--purple:#5b4b8a;--blue:#4a90e2;--ink:#25233a;--muted:#57596b;--bg:#f4f6fb;--line:#dfe1ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--purple);font-weight:650;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+header{background:var(--purple);color:white;padding:25px max(20px,calc((100vw - 940px)/2))}
+header a{color:white;font-size:15px}header h1{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:15px 0 7px}header p{margin:0;font-size:17px}
+main{max-width:980px;margin:0 auto;padding:20px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;margin:0 0 16px}
+h2{font-size:clamp(21px,3vw,26px);line-height:1.25;color:var(--purple);margin:0 0 16px}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:700;margin-bottom:10px;padding:0}
+.ages{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.age{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;min-width:110px;padding:9px 18px;font-weight:650;border:1px solid #d5d2e0;border-radius:12px;cursor:pointer;background:#f7f6fb;color:#51466e}
+.age:has(input:checked){background:var(--purple);border-color:var(--purple);color:white}
+.age:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.age input{position:absolute;opacity:0;width:1px;height:1px}
+.choose{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:start}
+.options{display:grid;gap:5px}
+.option{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 10px;border:1px solid transparent;border-radius:9px;cursor:pointer}
+.option:has(input:checked){background:#f0ecf8;border-color:#d8d0e7;font-weight:650}
+.option input{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--purple)}
+.field-view{margin:0;display:grid;gap:7px;justify-items:center;min-width:0}
+.field-view figcaption{font-size:14px;color:var(--muted);text-align:center}
+.goal-label{font-size:14px;font-weight:650;color:#385743;text-align:center}
+.pitch{width:min(100%,290px);aspect-ratio:1.15;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:2px;padding:2px;background:#a4bcaa;border:2px solid #718f77;border-radius:10px;overflow:hidden}
+.pitch-cell{display:grid;place-items:center;position:relative;background:#e6f0e5;color:#45644a;font-weight:700;min-width:0;border-radius:3px;font-size:16px}
+.pitch-cell.selected{background:var(--purple);color:white;box-shadow:inset 0 0 0 2px #44356c}
+.pitch-cell span{padding:3px;text-align:center}
+.pitch.young{background:#e6f0e5}
+.pitch.young .pitch-cell{background:transparent}
+.pitch.young .pitch-cell.has-zone{background:#d2e5d1;border:1px solid #97b59a;border-radius:10px;font-size:13px}
+.pitch.young .pitch-cell.selected{background:var(--purple);color:white;border-color:#44356c}
+.results{display:grid;gap:10px;margin-top:22px}
+.answer{border-radius:12px;padding:16px 18px;border-left:5px solid}
+.answer h3{margin:0 0 6px;font-size:17px}
+.answer p{margin:0;font-size:clamp(17px,2.4vw,20px)}
+.question{background:#fff2dc;border-color:#d69b45}.question h3{color:#85541d}
+.behavior{background:#e8f3e8;border-color:#5b9765}.behavior h3{color:#2e6640}
+.coach{margin-top:15px;background:#f2eff8;border-radius:12px;padding:14px 16px;font-size:16px}
+.coach strong{color:var(--purple)}
+details summary{color:var(--purple);font-weight:700;cursor:pointer;padding:7px 0}details ul{padding-left:22px;margin:11px 0}details li{margin:5px 0}
+.note{font-size:14px;color:var(--muted);margin:15px 0 0}
+footer{padding:8px 20px 28px;text-align:center;color:var(--purple);font-weight:650;font-size:14px}
+@media(max-width:650px){main{padding:12px}.card{padding:17px}.choose{grid-template-columns:1fr;gap:16px}.field-view{margin:0 auto;width:100%;max-width:290px}.pitch{aspect-ratio:1.4}.option{min-height:48px}.answer{padding:14px}.ages{margin-bottom:16px}}
+@media print{body{background:white}header{color:#25233a;background:white;padding:10px 0}header a{display:none}main{padding:0}.card{break-inside:avoid}footer{padding:8px}.answer,.pitch,.pitch-cell,.age{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">‹ Terug naar de Academy</a>
+  <h1>KSK WAVRIA – Spelersgroeikompas</h1>
+  <p>Testcase 01 · Ruimtelijk inzicht</p>
+</header>
+<main>
+<section class="card" aria-labelledby="case-title">
+  <h2 id="case-title">Dribbelen of passen?</h2>
+  <fieldset>
+    <legend>Leeftijdsgroep</legend>
+    <div class="ages">
+      <label class="age"><input type="radio" name="age" value="young">U6–U9</label>
+      <label class="age"><input type="radio" name="age" value="older" checked>U10–U17</label>
+    </div>
+  </fieldset>
+  <div class="choose">
+    <fieldset>
+      <legend>Waar vindt de actie plaats?</legend>
+      <div id="options" class="options"></div>
+    </fieldset>
+    <figure class="field-view">
+      <div class="goal-label">↑ Speelrichting · doel tegenstander</div>
+      <div id="pitch" class="pitch" aria-hidden="true"></div>
+      <div class="goal-label">Eigen doel</div>
+      <figcaption id="field-caption">9-vakkenmodel · de paarse vakken zijn geselecteerd.</figcaption>
+    </figure>
+  </div>
+  <div class="results" aria-live="polite" aria-atomic="true">
+    <div class="answer question">
+      <h3>Vraag aan de speler</h3>
+      <p id="question"></p>
+    </div>
+    <div class="answer behavior">
+      <h3>Gewenst ontwikkelingsgedrag</h3>
+      <p id="behavior"></p>
+    </div>
+  </div>
+  <div class="coach"><strong>Coach:</strong> creëer een herkenbare spelsituatie met passende tegenstand. Laat het spel uitspelen, stel de vraag en laat opnieuw proberen. Geef de oplossing niet vooraf.</div>
+  <p class="note">Proefmodule 1.0 · De vraag helpt spelers nadenken; de veldzone bepaalt niet automatisch de juiste keuze.</p>
+  <noscript><p>Schakel JavaScript in om de interactieve testcase te gebruiken.</p></noscript>
+</section>
+<section class="card">
+  <details>
+    <summary>Wat observeert de bouwcoördinator?</summary>
+    <ul>
+      <li>Herkennen spelers waar op het veld ze zich bevinden?</li>
+      <li>Zien ze beschikbare ruimte en speelrichting?</li>
+      <li>Ontdekken ze zelfstandig verschillende oplossingen?</li>
+      <li>Passen ze hun keuzes aan onder toenemende, leeftijdsgerichte wedstrijddruk?</li>
+      <li>Begeleidt de coach het leerproces zonder het over te nemen?</li>
+    </ul>
+    <p>Bespreek wat de spelers al begrijpen en wat de volgende groeistap is. <a href="wavria-groeipaspoort-publicatie-testfase-v1.html">Open het Groeipaspoort</a>.</p>
+  </details>
+</section>
+</main>
+<footer>Kijken → Denken → Spelen → Groeien</footer>
+<script>
+'use strict';
+const cases={
+ young:[
+  {id:'own',label:'Voor eigen doel',q:'Waar zie je plaats om weg te spelen van je eigen doel?',b:'Ruimte herkennen en wegspelen van eigen doel, met de bal of via een ploegmaat.'},
+  {id:'left',label:'Links',q:'Waar is er plaats? Kun je zelf verder of kan een ploegmaat helpen?',b:'Ruimte links zien en kiezen tussen zelf dribbelen en samenspelen.'},
+  {id:'right',label:'Rechts',q:'Waar is er plaats? Kun je zelf verder of kan een ploegmaat helpen?',b:'Ruimte rechts zien en kiezen tussen zelf dribbelen en samenspelen.'},
+  {id:'attack',label:'Voor het doel van de tegenstander',q:'Hoe kun je dichter bij het doel komen? Zie je ook een ploegmaat die kan helpen?',b:'Doelgericht spelen en eenvoudige keuzes maken tussen dribbelen, passen en trappen.'}
+ ],
+ older:[
+  {id:'v2',label:'Vak 2 – eigen doel',q:'Waar kan je naartoe zonder dicht bij je eigen doel in de problemen te komen?',b:'Ruimte en risico herkennen bij balbezit.'},
+  {id:'v13',label:'Vakken 1 en 3',q:'Zie je ruimte om zelf op te bouwen, of staat een ploegmaat beter om vooruit te spelen?',b:'Breedte en steun herkennen; risico afwegen bij het opbouwen.'},
+  {id:'v46',label:'Vakken 4 en 6',q:'Kun je zelf voorbij de tegenstander, of ontstaat er meer ruimte door samen te spelen?',b:'Ruimte en druk op de flank herkennen; een passende keuze maken.'},
+  {id:'v5',label:'Vak 5 – centraal',q:'Welke mogelijkheden zie je vóór je de bal krijgt? Kun je vooruit dribbelen of staat iemand beter?',b:'Vooraf kijken, open ruimte en vrije ploegmaats herkennen en tijdig kiezen.'},
+  {id:'v79',label:'Vakken 7 en 9',q:'Kun je zelf voorbij je tegenstander richting doel, of is een ploegmaat beter geplaatst?',b:'Doelgericht kansen creëren door een passende dribbel of pas.'},
+  {id:'v8',label:'Vak 8 – doel tegenstander',q:'Heb je ruimte om zelf naar doel te gaan of kan een ploegmaat sneller tot scoren komen?',b:'Doelkansen en beschikbare tijd herkennen; kiezen onder druk.'}
+ ]
+};
+const grids={
+ older:[['7','v79'],['8','v8'],['9','v79'],['4','v46'],['5','v5'],['6','v46'],['1','v13'],['2','v2'],['3','v13']],
+ young:[['',null],['Doel tegenstander','attack'],['',null],['Links','left'],['',null],['Rechts','right'],['',null],['Eigen doel','own'],['',null]]
+};
+let age='older';
+const selected={young:'own',older:'v2'};
+const options=document.getElementById('options');
+const pitch=document.getElementById('pitch');
+function showCase(){
+ const data=cases[age].find(c=>c.id===selected[age]);
+ document.getElementById('question').textContent=data.q;
+ document.getElementById('behavior').textContent=data.b;
+ pitch.className='pitch'+(age==='young'?' young':'');
+ pitch.replaceChildren(...grids[age].map(([label,id])=>{
+   const cell=document.createElement('div');
+   cell.className='pitch-cell'+(id?' has-zone':'')+(id===selected[age]?' selected':'');
+   const span=document.createElement('span');span.textContent=label;cell.append(span);
+   return cell;
+ }));
+ document.getElementById('field-caption').textContent=age==='young'?'Vereenvoudigde ruit · vier herkenbare richtingen.':'9-vakkenmodel · de paarse vakken zijn geselecteerd.';
+}
+function showOptions(){
+ options.replaceChildren(...cases[age].map(c=>{
+   const label=document.createElement('label');label.className='option';
+   const input=document.createElement('input');input.type='radio';input.name='zone';input.value=c.id;input.checked=c.id===selected[age];
+   const span=document.createElement('span');span.textContent=c.label;
+   input.addEventListener('change',()=>{selected[age]=c.id;showCase()});
+   label.append(input,span);return label;
+ }));
+ showCase();
+}
+document.querySelectorAll('input[name=age]').forEach(input=>input.addEventListener('change',()=>{
+ if(input.checked){age=input.value;showOptions()}
+}));
+showOptions();
+</script>
+</body>
+</html>
