@@ -47,6 +47,11 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:700;margin-b
 .coach strong{color:var(--purple)}
 details summary{color:var(--purple);font-weight:700;cursor:pointer;padding:7px 0}details ul{padding-left:22px;margin:11px 0}details li{margin:5px 0}
 .note{font-size:14px;color:var(--muted);margin:15px 0 0}
+[hidden]{display:none!important}
+.phase-choice{margin-bottom:20px}
+.phase-choice .ages{margin-bottom:0}
+.phase-choice .age{font-size:16px;flex:0 1 auto}
+.loss-rule{background:#f2eff8;border-left:5px solid var(--purple);border-radius:12px;padding:17px 18px;font-size:clamp(20px,3vw,26px);font-weight:750;color:var(--purple)}
 footer{padding:8px 20px 28px;text-align:center;color:var(--purple);font-weight:650;font-size:14px}
 @media(max-width:650px){main{padding:12px}.card{padding:17px}.choose{grid-template-columns:1fr;gap:16px}.field-view{margin:0 auto;width:100%;max-width:290px}.pitch{aspect-ratio:1.4}.option{min-height:48px}.answer{padding:14px}.ages{margin-bottom:16px}}
 @media print{body{background:white}header{color:#25233a;background:white;padding:10px 0}header a{display:none}main{padding:0}.card{break-inside:avoid}footer{padding:8px}.answer,.pitch,.pitch-cell,.age{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -68,7 +73,15 @@ footer{padding:8px 20px 28px;text-align:center;color:var(--purple);font-weight:6
       <label class="age"><input type="radio" name="age" value="older" checked>U10–U17</label>
     </div>
   </fieldset>
-  <div class="choose">
+  <fieldset id="phase-control" class="phase-choice" hidden>
+    <legend>Wie heeft de bal?</legend>
+    <div class="ages">
+      <label class="age"><input type="radio" name="phase" value="possession" checked>Onze ploeg heeft de bal</label>
+      <label class="age"><input type="radio" name="phase" value="loss">De tegenstander heeft de bal</label>
+    </div>
+  </fieldset>
+  <div id="loss-rule" class="loss-rule" hidden>Bal bij de tegenstander? Iedereen is verdediger!</div>
+  <div id="zone-choice" class="choose">
     <fieldset>
       <legend>Waar vindt de actie plaats?</legend>
       <div id="options" class="options"></div>
@@ -90,8 +103,8 @@ footer{padding:8px 20px 28px;text-align:center;color:var(--purple);font-weight:6
       <p id="behavior"></p>
     </div>
   </div>
-  <div class="coach"><strong>Coach:</strong> creëer een herkenbare spelsituatie met passende tegenstand. Laat het spel uitspelen, stel de vraag en laat opnieuw proberen. Geef de oplossing niet vooraf.</div>
-  <p class="note">Proefmodule 1.0 · De vraag helpt spelers nadenken; de veldzone bepaalt niet automatisch de juiste keuze.</p>
+  <div class="coach"><strong>Coach:</strong> <span id="coach-advice">creëer een herkenbare spelsituatie met passende tegenstand. Laat het spel uitspelen, stel de vraag en laat opnieuw proberen. Geef de oplossing niet vooraf.</span></div>
+  <p class="note" id="case-note">Proefmodule 1.1 · De vraag helpt spelers nadenken; de veldzone bepaalt niet automatisch de juiste keuze.</p>
   <noscript><p>Schakel JavaScript in om de interactieve testcase te gebruiken.</p></noscript>
 </section>
 <section class="card">
@@ -102,6 +115,7 @@ footer{padding:8px 20px 28px;text-align:center;color:var(--purple);font-weight:6
       <li>Zien ze beschikbare ruimte en speelrichting?</li>
       <li>Ontdekken ze zelfstandig verschillende oplossingen?</li>
       <li>Passen ze hun keuzes aan onder toenemende, leeftijdsgerichte wedstrijddruk?</li>
+      <li id="loss-observation" hidden>U6–U9: reageren alle spelers onmiddellijk zodra de tegenstander de bal heeft, en helpt iedereen mee om de bal terug te winnen?</li>
       <li>Begeleidt de coach het leerproces zonder het over te nemen?</li>
     </ul>
     <p>Bespreek wat de spelers al begrijpen en wat de volgende groeistap is. <a href="wavria-groeipaspoort-publicatie-testfase-v1.html">Open het Groeipaspoort</a>.</p>
@@ -132,10 +146,25 @@ const grids={
  young:[['',null],['Doel tegenstander','attack'],['',null],['Links','left'],['',null],['Rechts','right'],['',null],['Eigen doel','own'],['',null]]
 };
 let age='older';
+let youngPhase='possession';
 const selected={young:'own',older:'v2'};
 const options=document.getElementById('options');
 const pitch=document.getElementById('pitch');
 function showCase(){
+ const isYoung=age==='young';
+ const isLoss=isYoung&&youngPhase==='loss';
+ document.getElementById('phase-control').hidden=!isYoung;
+ document.getElementById('zone-choice').hidden=isLoss;
+ document.getElementById('loss-rule').hidden=!isLoss;
+ document.getElementById('loss-observation').hidden=!isYoung;
+ document.getElementById('case-title').textContent=isLoss?'Wat doen we als we de bal kwijt zijn?':'Dribbelen of passen?';
+ document.getElementById('coach-advice').textContent=isLoss?'Laat het spel doorgaan wanneer de andere ploeg de bal verovert. Kijk of iedereen meteen reageert. Vraag nadien wie er hielp en laat opnieuw spelen. Geen vaste posities of tactische opdrachten.':'creëer een herkenbare spelsituatie met passende tegenstand. Laat het spel uitspelen, stel de vraag en laat opnieuw proberen. Geef de oplossing niet vooraf.';
+ document.getElementById('case-note').textContent=isLoss?'Proefmodule 1.1 · Iedereen helpt mee, ook wie de bal niet verloren heeft.':'Proefmodule 1.1 · De vraag helpt spelers nadenken; de veldzone bepaalt niet automatisch de juiste keuze.';
+ if(isLoss){
+   document.getElementById('question').textContent='De tegenstander heeft de bal. Wat doen wij nu allemaal?';
+   document.getElementById('behavior').textContent='Iedereen reageert en helpt om de bal terug te winnen. Wie dicht bij de bal is, probeert hem af te pakken; de anderen helpen mee. Niemand blijft staan wachten.';
+   return;
+ }
  const data=cases[age].find(c=>c.id===selected[age]);
  document.getElementById('question').textContent=data.q;
  document.getElementById('behavior').textContent=data.b;
@@ -160,6 +189,9 @@ function showOptions(){
 }
 document.querySelectorAll('input[name=age]').forEach(input=>input.addEventListener('change',()=>{
  if(input.checked){age=input.value;showOptions()}
+}));
+document.querySelectorAll('input[name=phase]').forEach(input=>input.addEventListener('change',()=>{
+ if(input.checked){youngPhase=input.value;showCase()}
 }));
 showOptions();
 </script>
