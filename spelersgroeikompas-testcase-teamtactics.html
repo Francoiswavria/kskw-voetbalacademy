@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelersgroeikompas – Teamtactics | KSK Wavria Academy</title>
+<style>
+:root{--purple:#5b4b8a;--blue:#4a90e2;--ink:#25233a;--muted:#57596b;--bg:#f4f6fb;--line:#dfe1ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--purple);font-weight:650;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+header{background:var(--purple);color:white;padding:25px max(20px,calc((100vw - 940px)/2))}
+header a{color:white;font-size:15px}header h1{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:15px 0 7px}header p{margin:0;font-size:17px}
+main{max-width:980px;margin:0 auto;padding:20px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;margin:0 0 16px}
+h2{font-size:clamp(21px,3vw,26px);line-height:1.25;color:var(--purple);margin:0 0 16px}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:700;margin-bottom:10px;padding:0}
+.ages{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.age{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;min-width:110px;padding:9px 18px;font-weight:650;border:1px solid #d5d2e0;border-radius:12px;cursor:pointer;background:#f7f6fb;color:#51466e}
+.age:has(input:checked){background:var(--purple);border-color:var(--purple);color:white}
+.age:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.age input{position:absolute;opacity:0;width:1px;height:1px}
+.choose{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:start}
+.options{display:grid;gap:5px}
+.option{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 10px;border:1px solid transparent;border-radius:9px;cursor:pointer}
+.option:has(input:checked){background:#f0ecf8;border-color:#d8d0e7;font-weight:650}
+.option input{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--purple)}
+.field-view{margin:0;display:grid;gap:7px;justify-items:center;min-width:0}
+.field-view figcaption{font-size:14px;color:var(--muted);text-align:center}
+.goal-label{font-size:14px;font-weight:650;color:#385743;text-align:center}
+.pitch{width:min(100%,290px);aspect-ratio:1.15;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:2px;padding:2px;background:#a4bcaa;border:2px solid #718f77;border-radius:10px;overflow:hidden}
+.pitch-cell{display:grid;place-items:center;position:relative;background:#e6f0e5;color:#45644a;font-weight:700;min-width:0;border-radius:3px;font-size:16px}
+.pitch-cell.selected{background:var(--purple);color:white;box-shadow:inset 0 0 0 2px #44356c}
+.pitch-cell span{padding:3px;text-align:center}
+.pitch.young{background:#e6f0e5}
+.pitch.young .pitch-cell{background:transparent}
+.pitch.young .pitch-cell.has-zone{background:#d2e5d1;border:1px solid #97b59a;border-radius:10px;font-size:13px}
+.pitch.young .pitch-cell.selected{background:var(--purple);color:white;border-color:#44356c}
+.results{display:grid;gap:10px;margin-top:22px}
+.answer{border-radius:12px;padding:16px 18px;border-left:5px solid}
+.answer h3{margin:0 0 6px;font-size:17px}
+.answer p{margin:0;font-size:clamp(17px,2.4vw,20px)}
+.question{background:#fff2dc;border-color:#d69b45}.question h3{color:#85541d}
+.behavior{background:#e8f3e8;border-color:#5b9765}.behavior h3{color:#2e6640}
+.coach{margin-top:15px;background:#f2eff8;border-radius:12px;padding:14px 16px;font-size:16px}
+.coach strong{color:var(--purple)}
+details summary{color:var(--purple);font-weight:700;cursor:pointer;padding:7px 0}details ul{padding-left:22px;margin:11px 0}details li{margin:5px 0}
+.note{font-size:14px;color:var(--muted);margin:15px 0 0}
+footer{padding:8px 20px 28px;text-align:center;color:var(--purple);font-weight:650;font-size:14px}
+@media(max-width:650px){main{padding:12px}.card{padding:17px}.choose{grid-template-columns:1fr;gap:16px}.field-view{margin:0 auto;width:100%;max-width:290px}.pitch{aspect-ratio:1.4}.option{min-height:48px}.answer{padding:14px}.ages{margin-bottom:16px}}
+@media print{body{background:white}header{color:#25233a;background:white;padding:10px 0}header a{display:none}main{padding:0}.card{break-inside:avoid}footer{padding:8px}.answer,.pitch,.pitch-cell,.age{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.pitch{width:min(100%,350px);aspect-ratio:1.04}
+.pitch-cell{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:13px 3px 4px;position:relative}
+.pitch-cell .zone-num{position:absolute;top:3px;left:5px;font-size:12px;color:#57765a;font-weight:650;padding:0}
+.pitch-cell.focus{background:#e2d9f4;box-shadow:inset 0 0 0 2px var(--purple)}
+.player,.opponent{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;font-size:12px;font-weight:700;color:white;padding:2px!important}
+.player{background:var(--purple);border:1px solid #44356c}.opponent{background:#a94646;border:1px solid #8e3535}
+.player.ball{outline:2px solid #db9b34;outline-offset:1px}
+.pitch-legend{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;line-height:1.25}
+.pitch-legend span{display:inline-flex;align-items:center;gap:5px}
+.pitch-legend i{width:12px;height:12px;display:inline-block;border-radius:50%;background:var(--purple)}
+.pitch-legend .red{background:#a94646}.pitch-legend .gold{background:var(--purple);outline:2px solid #db9b34}
+.situation{border-radius:10px;background:#f1eef8;padding:12px 14px;color:#3e355a;margin:15px 0 0}
+.situation strong{display:block;font-size:15px;color:var(--purple)}
+.behavior p+p{margin-top:7px}.behavior b{color:#2e6640;font-size:15px}
+.case-links{display:flex;gap:15px;flex-wrap:wrap;margin:4px 0 0;font-size:15px}
+@media(max-width:650px){.field-view{max-width:350px}.pitch{aspect-ratio:1.2}.pitch-cell{gap:4px}.player,.opponent{height:25px;min-width:25px;font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">‹ Terug naar de Academy</a>
+  <h1>KSK WAVRIA – Spelersgroeikompas</h1>
+  <p>Testcase 02 · Teamtactics</p>
+</header>
+<main>
+<section class="card" aria-labelledby="case-title">
+  <h2 id="case-title">Hoe creëren we samen ruimte?</h2>
+  <fieldset>
+    <legend>Leeftijdsgroep</legend>
+    <div class="ages">
+      <label class="age"><input type="radio" name="age" value="middle" checked>U10–U13</label>
+      <label class="age"><input type="radio" name="age" value="upper">U14–U17</label>
+    </div>
+  </fieldset>
+  <div class="choose">
+    <fieldset>
+      <legend>Welk spelprobleem herkennen we bij balbezit?</legend>
+      <div id="options" class="options"></div>
+      <div class="situation"><strong>Wat gebeurt er?</strong><span id="situation"></span></div>
+    </fieldset>
+    <figure class="field-view">
+      <div class="goal-label">↑ Speelrichting · doel tegenstander</div>
+      <div id="pitch" class="pitch" role="img"></div>
+      <div class="goal-label">Eigen doel</div>
+      <div class="pitch-legend"><span><i class="gold"></i>A met bal</span><span><i></i>B–D ploegmaats</span><span><i class="red"></i>Tegenstander</span></div>
+      <figcaption>Voorbeeldsituatie in het 9-vakkenmodel. Spelers wisselen van rol; er is geen verplichte pasrichting.</figcaption>
+    </figure>
+  </div>
+  <div class="results" aria-live="polite" aria-atomic="true">
+    <div class="answer question">
+      <h3>Vraag aan de spelers</h3>
+      <p id="question"></p>
+    </div>
+    <div class="answer behavior">
+      <h3>Gewenst teamgedrag</h3>
+      <p><b>Met bal:</b> <span id="onball"></span></p>
+      <p><b>Zonder bal:</b> <span id="offball"></span></p>
+    </div>
+  </div>
+  <div class="coach"><strong>Coach:</strong> creëer de situatie met echte tegenstand. Laat uitspelen, vraag wat de spelers zagen en laat hen opnieuw proberen. Een verticale, horizontale of schuine pas is zinvol als ze het spelprobleem helpt oplossen. Leg geen vaste pasvolgorde op.</div>
+  <p class="note">Proefmodule 1.0 · De wedstrijdsituatie bepaalt de beslissing, niet het patroon. Iedereen werkt mee.</p>
+  <noscript><p>Schakel JavaScript in om de interactieve testcase te gebruiken.</p></noscript>
+</section>
+<section class="card">
+  <details>
+    <summary>Wat observeert de bouwcoördinator?</summary>
+    <ul>
+      <li>Herkennen spelers het probleem vóór de bal bij hen komt?</li>
+      <li>Creëren ploegmaats breedte, diepte en steun volgens het ruitprincipe?</li>
+      <li>Verschuiven minstens twee spelers doelgericht als de bal beweegt?</li>
+      <li>Vinden ze meerdere oplossingen onder wedstrijddruk en organiseren ze zich bij balverlies?</li>
+      <li>Laat de coach de spelers zelf ontdekken wat werkt, los van winst of verlies?</li>
+    </ul>
+    <p>Noteer het zichtbare gedrag en de volgende groeistap in het <a href="wavria-groeipaspoort-publicatie-testfase-v1.html">Groeipaspoort</a>.</p>
+  </details>
+  <div class="case-links"><a href="spelersgroeikompas-testcase-ruimtelijk-inzicht.html">← Testcase 01 · Ruimtelijk inzicht</a></div>
+</section>
+</main>
+<footer>Kijken → Denken → Spelen → Groeien</footer>
+<script>
+'use strict';
+const cases=[
+ {id:'center',label:'De centrale as is dicht',focus:2,players:{2:['A'],4:['B'],6:['C'],8:['D']},opponents:{5:2,8:1},
+ situation:'De bal is in vak 2. Tegenstanders sluiten de centrale speelweg naar vak 5. Ploegmaats staan links, rechts en in de diepte.',
+ middle:{q:'Waar zien jullie ruimte om vooruit te komen? Hoe kunnen de spelers zonder bal de balhouder helpen?',onball:'Kijk eerst of vooruit spelen mogelijk is. Zoek anders een vrije ploegmaat links of rechts.',offball:'Maak breedte, diepte en schuine steun zodat de balhouder meer dan één mogelijkheid heeft.'},
+ upper:{q:'Hoe kunnen we de gesloten centrale as openen of omzeilen? Waar ontstaat ruimte als de tegenstander verschuift?',onball:'Herken druk en speelrichting; kies tussen doordringen, via de flank opbouwen of heropbouwen.',offball:'Verander onderlinge afstanden en aanspeelhoeken. Trek druk weg, bied diepte en zorg voor steun achter de bal.'}},
+ {id:'flank',label:'De flank zit vast',focus:4,players:{4:['A'],1:['B'],5:['C'],7:['D']},opponents:{4:1,5:1,7:1},
+ situation:'De balhouder heeft weinig ruimte in vak 4. De tegenstander sluit de weg langs de lijn en naar binnen.',
+ middle:{q:'Waar kan een ploegmaat zich aanbieden zodat we uit deze druk komen? Kunnen we ook aan de andere kant verder?',onball:'Bescherm de bal, kijk naar binnen en achter je; kies de vrije uitweg.',offball:'Bied schuine steun en zoek een vrije volgende ruimte; loop niet allemaal naar de bal.'},
+ upper:{q:'Hoe lokken we de tegenstander naar één kant en benutten we de ruimte die elders ontstaat?',onball:'Scan vóór de druk komt; kies een veilige steunpas, een doorbraak of een spelverplaatsing als die ruimte oplevert.',offball:'Maak de tegenoverliggende zijde bruikbaar, bewaak de centrale verbinding en bied een derde speler als vervolgoptie.'}},
+ {id:'pressure',label:'De balhouder staat onder druk',focus:5,players:{5:['A'],2:['B'],6:['C'],8:['D']},opponents:{5:1,8:1},
+ situation:'De bal is centraal in vak 5. Eén tegenstander zet druk; een tweede bewaakt de diepte.',
+ middle:{q:'Wie helpt de balhouder dichtbij en wie maakt ruimte verderop? Wat doen jullie als de bal wordt gespeeld?',onball:'Kijk naar vrije ruimte en ploegmaats; draai weg, dribbel of pas als de situatie dat toelaat.',offball:'Verdeel de taken: één biedt steun, één zoekt ruimte verderop en beweegt opnieuw na de pas.'},
+ upper:{q:'Wie is de derde speler? Hoe kunnen we al vóór de eerste pas de volgende speelrichting en mogelijke omschakeling voorbereiden?',onball:'Scan vóór balcontact en herken de vrije man of ruimte. Speel met het juiste tempo en bereid de vervolgactie voor.',offball:'Pas de regel van 3 toe: wie helpt, wie creëert de volgende optie en wie bewaakt het evenwicht? Wissel rollen als de bal beweegt.'}},
+ {id:'chance',label:'De ruimte voor doel is klein',focus:7,players:{7:['A'],8:['B'],5:['C'],9:['D']},opponents:{7:1,8:2},
+ situation:'De bal is in vak 7. Tegenstanders verdedigen de centrale zone voor doel (vak 8). Elders kunnen ploegmaats ruimte maken.',
+ middle:{q:'Hoe kunnen jullie samen een betere kans creëren? Wie kan bewegen om aanspeelbaar te worden in of rond vak 8?',onball:'Kijk of er een kans is om zelf door te gaan, een ploegmaat te bedienen of opnieuw op te bouwen.',offball:'Beweeg op verschillende hoogtes en in verschillende richtingen; bied steun en maak de ruimte voor doel bruikbaar.'},
+ upper:{q:'Hoe creëren we tijd en ruimte in vak 8 zonder ons collectief evenwicht te verliezen? Wanneer versnellen we?',onball:'Herken het moment voor de beslissende actie; speel terug of verplaats het spel als de weg dicht is.',offball:'Stem loopacties en timing op elkaar af, bied een optie in de diepte en zorg voor restverdediging bij mogelijk balverlies.'}}
+];
+let age='middle', selection='center';
+const opts=document.getElementById('options');
+const zones=[7,8,9,4,5,6,1,2,3];
+const names={A:'A met bal',B:'B ploegmaat',C:'C ploegmaat',D:'D ploegmaat'};
+function showCase(){
+ const data=cases.find(c=>c.id===selection), detail=data[age];
+ for (const [id,value] of Object.entries({situation:data.situation,question:detail.q,onball:detail.onball,offball:detail.offball})) document.getElementById(id).textContent=value;
+ const pitch=document.getElementById('pitch');
+ const labels=[];
+ pitch.replaceChildren(...zones.map(z=>{
+  const cell=document.createElement('div');cell.className='pitch-cell'+(data.focus===z?' focus':'');
+  const label=document.createElement('span');label.className='zone-num';label.textContent=z;cell.append(label);
+  const items=[];
+  (data.players[z]||[]).forEach(name=>{
+   const player=document.createElement('span');player.className='player'+(name==='A'?' ball':'');player.textContent=name;cell.append(player);items.push(names[name]);
+  });
+  for(let i=0;i<(data.opponents[z]||0);i++){const op=document.createElement('span');op.className='opponent';op.textContent='T';cell.append(op);items.push('tegenstander');}
+  if(items.length)labels.push('Vak '+z+': '+items.join(', '));
+  return cell;
+ }));
+ pitch.setAttribute('aria-label','Voorbeeld in het 9-vakkenmodel. '+labels.join('. '));
+}
+function showOptions(){
+ opts.replaceChildren(...cases.map(c=>{
+  const label=document.createElement('label');label.className='option';
+  const input=document.createElement('input');input.type='radio';input.name='problem';input.value=c.id;input.checked=c.id===selection;
+  const span=document.createElement('span');span.textContent=c.label;
+  input.addEventListener('change',()=>{selection=c.id;showCase()});
+  label.append(input,span);return label;
+ }));
+ showCase();
+}
+document.querySelectorAll('input[name=age]').forEach(input=>input.addEventListener('change',()=>{if(input.checked){age=input.value;showCase()}}));
+showOptions();
+</script>
+</body>
+</html>
